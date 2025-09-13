@@ -83,16 +83,16 @@ export default function Analysis() {
         className="flex items-center justify-between"
       >
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+          <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
             Analysis Dashboard
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm md:text-base">
             Detailed insights and visualizations for <Badge variant="outline">{selectedProject}</Badge>
           </p>
         </div>
-        <div className="flex gap-2">
-          <Badge variant="secondary">{issues.length} Total Issues</Badge>
-          <Badge variant="outline">{Object.keys(issuesByCategory).length} Categories</Badge>
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="secondary" className="text-xs md:text-sm">{issues.length} Total Issues</Badge>
+          <Badge variant="outline" className="text-xs md:text-sm">{Object.keys(issuesByCategory).length} Categories</Badge>
         </div>
       </motion.div>
 
@@ -100,7 +100,7 @@ export default function Analysis() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+        className="grid grid-cols-1 xl:grid-cols-2 gap-4 md:gap-6"
       >
         <Card className="cyber-card">
           <CardHeader>
@@ -146,7 +146,7 @@ export default function Analysis() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+        className="grid grid-cols-1 xl:grid-cols-2 gap-4 md:gap-6"
       >
         <Card className="cyber-card">
           <CardHeader>
@@ -180,7 +180,7 @@ export default function Analysis() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="text-center p-4 rounded-lg bg-muted/50">
                 <div className="text-2xl font-bold text-primary">{categoryChartData.length}</div>
                 <div className="text-sm text-muted-foreground">Issue Categories</div>

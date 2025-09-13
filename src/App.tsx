@@ -15,12 +15,12 @@ const queryClient = new QueryClient();
 
 function AppContent() {
   return (
-    <SidebarProvider defaultOpen={true}>
+    <SidebarProvider defaultOpen={false}>
       <div className="flex min-h-screen w-full bg-background">
         <AppSidebar />
-        <main className="flex-1 flex flex-col">
+        <main className="flex-1 flex flex-col min-w-0">
           <Header />
-          <div className="flex-1 p-6">
+          <div className="flex-1 p-3 md:p-6">
             <Routes>
               <Route path="/" element={<Dashboard />} />
               <Route path="/analysis" element={<Analysis />} />

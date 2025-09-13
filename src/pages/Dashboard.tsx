@@ -103,10 +103,10 @@ export default function Dashboard() {
         className="flex items-center justify-between"
       >
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+          <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
             Security Dashboard
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-1 text-sm md:text-base">
             Comprehensive analysis for <Badge variant="outline">{selectedProject}</Badge>
           </p>
         </div>
@@ -115,7 +115,7 @@ export default function Dashboard() {
           animate={{ scale: 1 }}
           transition={{ delay: 0.3, type: "spring" }}
         >
-          <Badge variant={getScoreVariant(securityScore)} className="text-lg px-4 py-2">
+          <Badge variant={getScoreVariant(securityScore)} className="text-sm md:text-lg px-3 md:px-4 py-1 md:py-2">
             Security Score: {securityScore}/100
           </Badge>
         </motion.div>
@@ -125,16 +125,16 @@ export default function Dashboard() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6"
       >
         <motion.div variants={itemVariants}>
           <Card className="cyber-card hover-scale">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Files Analyzed</CardTitle>
-              <FileText className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-xs md:text-sm font-medium">Files Analyzed</CardTitle>
+              <FileText className="h-3 w-3 md:h-4 md:w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-primary">{report.total_files_analyzed}</div>
+              <div className="text-xl md:text-2xl font-bold text-primary">{report.total_files_analyzed}</div>
               <p className="text-xs text-muted-foreground">
                 Complete scan coverage
               </p>
@@ -192,7 +192,7 @@ export default function Dashboard() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+        className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6"
       >
         <Card className="cyber-card">
           <CardHeader>
