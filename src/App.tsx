@@ -15,7 +15,7 @@ const queryClient = new QueryClient();
 
 function AppContent() {
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={true}>
       <div className="flex min-h-screen w-full bg-background">
         <AppSidebar />
         <main className="flex-1 flex flex-col">

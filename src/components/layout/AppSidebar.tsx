@@ -30,22 +30,22 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar className="w-64" collapsible="icon">
-      <div className="p-4 border-b border-border">
+    <Sidebar className="w-64 border-r border-border bg-card">
+      <div className="p-4 border-b border-border bg-card">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center">
             <Shield className="w-4 h-4 text-white" />
           </div>
           <div>
-            <h2 className="font-bold text-foreground">Code Analyzer</h2>
+            <h2 className="font-bold text-card-foreground">Code Analyzer</h2>
             <p className="text-xs text-muted-foreground">Security Dashboard</p>
           </div>
         </div>
       </div>
 
-      <SidebarContent>
+      <SidebarContent className="bg-card">
         <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-card-foreground font-semibold">Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navigation.map((item) => (
@@ -54,10 +54,10 @@ export function AppSidebar() {
                     <NavLink
                       to={item.href}
                       className={({ isActive: linkActive }) =>
-                        `flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 ${
+                        `flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 w-full ${
                           linkActive || isActive(item.href)
                             ? "bg-primary text-primary-foreground shadow-md"
-                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                            : "text-card-foreground hover:text-primary hover:bg-muted"
                         }`
                       }
                     >
