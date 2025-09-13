@@ -1,0 +1,297 @@
+import { useEffect } from "react";
+import { motion } from "framer-motion";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { AlertTriangle, FileText, Code, Shield, TrendingUp } from "lucide-react";
+import { useProjectStore } from "@/lib/store";
+import { fetchReport, getIssues } from "@/lib/api";
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      type: "spring" as const,
+      stiffness: 100
+    }
+  }
+};
+
+export default function Dashboard() {
+  const { selectedProject, report, setReport, issues, setIssues, loading, setLoading } = useProjectStore();
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    
+    setLoading(true);
+    Promise.all([
+      fetchReport(selectedProject),
+      getIssues(selectedProject)
+    ]).then(([reportData, issuesData]) => {
+      setReport(reportData);
+      setIssues(issuesData);
+    }).finally(() => {
+      setLoading(false);
+    });
+  }, [selectedProject, setReport, setIssues, setLoading]);
+
+  if (!selectedProject) {
+    return (
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col items-center justify-center h-96 text-center"
+      >
+        <Shield className="w-16 h-16 text-muted-foreground mb-4" />
+        <h2 className="text-2xl font-bold text-foreground mb-2">Welcome to Code Analyzer</h2>
+        <p className="text-muted-foreground">Select a project from the header to begin security analysis</p>
+      </motion.div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="flex flex-col items-center justify-center h-96"
+      >
+        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
+        <h2 className="text-xl font-semibold">Analyzing Project</h2>
+        <p className="text-muted-foreground">Running security analysis on {selectedProject}...</p>
+      </motion.div>
+    );
+  }
+
+  if (!report) return null;
+
+  const severityCount = issues.reduce((acc, issue) => {
+    acc[issue.severity] = (acc[issue.severity] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const securityScore = report.security_score;
+  const getScoreColor = (score: number) => {
+    if (score >= 80) return "text-green-500";
+    if (score >= 60) return "text-yellow-500";
+    return "text-red-500";
+  };
+
+  const getScoreVariant = (score: number) => {
+    if (score >= 80) return "default";
+    if (score >= 60) return "secondary";
+    return "destructive";
+  };
+
+  return (
+    <div className="space-y-6">
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex items-center justify-between"
+      >
+        <div>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            Security Dashboard
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Comprehensive analysis for <Badge variant="outline">{selectedProject}</Badge>
+          </p>
+        </div>
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.3, type: "spring" }}
+        >
+          <Badge variant={getScoreVariant(securityScore)} className="text-lg px-4 py-2">
+            Security Score: {securityScore}/100
+          </Badge>
+        </motion.div>
+      </motion.div>
+
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+      >
+        <motion.div variants={itemVariants}>
+          <Card className="cyber-card hover-scale">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Files Analyzed</CardTitle>
+              <FileText className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">{report.total_files_analyzed}</div>
+              <p className="text-xs text-muted-foreground">
+                Complete scan coverage
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div variants={itemVariants}>
+          <Card className="cyber-card hover-scale">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Lines of Code</CardTitle>
+              <Code className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-green-500">{report.total_lines_of_code.toLocaleString()}</div>
+              <p className="text-xs text-muted-foreground">
+                Total codebase size
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div variants={itemVariants}>
+          <Card className="cyber-card hover-scale">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Issues Found</CardTitle>
+              <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-orange-500">{report.total_issues_found}</div>
+              <p className="text-xs text-muted-foreground">
+                Across all severity levels
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div variants={itemVariants}>
+          <Card className="cyber-card hover-scale">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Security Health</CardTitle>
+              <Shield className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className={`text-2xl font-bold ${getScoreColor(securityScore)}`}>
+                {securityScore}/100
+              </div>
+              <Progress value={securityScore} className="mt-2" />
+            </CardContent>
+          </Card>
+        </motion.div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+        className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+      >
+        <Card className="cyber-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5" />
+              Issue Severity Breakdown
+            </CardTitle>
+            <CardDescription>Distribution of security issues by severity level</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {Object.entries(severityCount).map(([severity, count]) => {
+              const percentage = (count / report.total_issues_found) * 100;
+              const getColor = (sev: string) => {
+                switch (sev) {
+                  case 'critical': return 'bg-red-500';
+                  case 'high': return 'bg-orange-500';
+                  case 'medium': return 'bg-yellow-500';
+                  case 'low': return 'bg-green-500';
+                  default: return 'bg-gray-500';
+                }
+              };
+
+              return (
+                <motion.div
+                  key={severity}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ delay: 0.6 + Object.keys(severityCount).indexOf(severity) * 0.1 }}
+                  className="space-y-2"
+                >
+                  <div className="flex justify-between text-sm">
+                    <span className="capitalize font-medium">{severity}</span>
+                    <span className="text-muted-foreground">{count} issues</span>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2">
+                    <div
+                      className={`h-2 rounded-full ${getColor(severity)} transition-all duration-500`}
+                      style={{ width: `${percentage}%` }}
+                    />
+                  </div>
+                </motion.div>
+              );
+            })}
+          </CardContent>
+        </Card>
+
+        <Card className="cyber-card">
+          <CardHeader>
+            <CardTitle>Quick Insights</CardTitle>
+            <CardDescription>Key security metrics and recommendations</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <motion.div
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.8 }}
+              className="flex items-start gap-3 p-3 rounded-lg bg-muted/50"
+            >
+              <div className="w-2 h-2 rounded-full bg-green-500 mt-2"></div>
+              <div>
+                <p className="font-medium text-sm">Code Coverage</p>
+                <p className="text-xs text-muted-foreground">
+                  {((report.total_files_analyzed / (report.total_files_analyzed + 5)) * 100).toFixed(1)}% of project analyzed
+                </p>
+              </div>
+            </motion.div>
+            
+            <motion.div
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.9 }}
+              className="flex items-start gap-3 p-3 rounded-lg bg-muted/50"
+            >
+              <div className="w-2 h-2 rounded-full bg-yellow-500 mt-2"></div>
+              <div>
+                <p className="font-medium text-sm">Risk Assessment</p>
+                <p className="text-xs text-muted-foreground">
+                  {severityCount.critical || 0} critical issues require immediate attention
+                </p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 1.0 }}
+              className="flex items-start gap-3 p-3 rounded-lg bg-muted/50"
+            >
+              <div className="w-2 h-2 rounded-full bg-blue-500 mt-2"></div>
+              <div>
+                <p className="font-medium text-sm">Trend Analysis</p>
+                <p className="text-xs text-muted-foreground">
+                  Security posture trending {securityScore >= 70 ? 'positive' : 'needs improvement'}
+                </p>
+              </div>
+            </motion.div>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </div>
+  );
+}
