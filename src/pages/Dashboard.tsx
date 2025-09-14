@@ -1,11 +1,15 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { AlertTriangle, FileText, Code, Shield, TrendingUp } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AlertTriangle, FileText, Code, Shield, TrendingUp,Github,Plus} from "lucide-react";
+
 import { useProjectStore } from "@/lib/store";
-import { fetchReport, getIssues } from "@/lib/api";
+import { fetchReport, getIssues, fetchProjects } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { GitHubAnalyzeDialog } from "@/components/github-analyze-dialog";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -30,7 +34,13 @@ const itemVariants = {
 };
 
 export default function Dashboard() {
-  const { selectedProject, report, setReport, issues, setIssues, loading, setLoading } = useProjectStore();
+  const [projects, setProjects] = useState<string[]>([]);
+  const { selectedProject, setSelectedProject, report, setReport, issues, setIssues, loading, setLoading } = useProjectStore();
+
+  // Fetch projects on component mount
+  useEffect(() => {
+    fetchProjects().then(setProjects);
+  }, []);
 
   useEffect(() => {
     if (!selectedProject) return;
@@ -52,11 +62,100 @@ export default function Dashboard() {
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col items-center justify-center h-96 text-center"
+        className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6"
       >
-        <Shield className="w-16 h-16 text-muted-foreground mb-4" />
-        <h2 className="text-2xl font-bold text-foreground mb-2">Welcome to Code Analyzer</h2>
-        <p className="text-muted-foreground">Select a project from the header to begin security analysis</p>
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.2, type: "spring", stiffness: 100 }}
+          className="mb-4"
+        >
+          <Shield className="w-20 h-20 text-primary mb-4 mx-auto" />
+        </motion.div>
+        
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
+            Welcome to Code Analyzer
+          </h2>
+          <p className="text-muted-foreground text-lg mb-8">
+            Select a project from the dropdown below to begin security analysis
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="w-full max-w-md"
+        >
+          <Select value={selectedProject || ''} onValueChange={setSelectedProject}>
+            <SelectTrigger className="w-full h-14 text-base bg-background border-2 border-border hover:border-primary transition-colors duration-200 shadow-lg">
+              <SelectValue placeholder="Choose an existing project to analyze" />
+            </SelectTrigger>
+            <SelectContent>
+              {projects.map((project) => (
+                <SelectItem key={project} value={project} className="text-base py-3">
+                  {project}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          
+          {projects.length === 0 && (
+            <motion.p 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.8 }}
+              className="text-sm text-muted-foreground text-center"
+            >
+              Loading available projects...
+            </motion.p>
+          )}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.8 }}
+            className="relative"
+          >
+            <div className="flex items-center my-4">
+              <div className="flex-1 border-t border-muted-foreground/20"></div>
+              <span className="px-3 text-sm text-muted-foreground bg-background">or</span>
+              <div className="flex-1 border-t border-muted-foreground/20"></div>
+            </div>
+            
+            <GitHubAnalyzeDialog>
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="w-full h-14 text-base border-2 border-dashed border-primary/30 hover:border-primary hover:bg-primary/5 transition-all duration-200"
+              >
+                <Github className="w-5 h-5 mr-2" />
+                Paste GitHub Link
+                <Plus className="w-4 h-4 ml-2 opacity-60" />
+              </Button>
+            </GitHubAnalyzeDialog>
+            
+            <p className="text-sm text-muted-foreground text-center mt-3">
+              Enter a GitHub repository URL to clone and analyze
+            </p>
+          </motion.div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.0 }}
+          className="text-center text-sm text-muted-foreground max-w-md"
+        >
+          <p>
+            Our security analysis will scan your codebase for vulnerabilities, 
+            code quality issues, and provide actionable insights to improve your project's security posture.
+          </p>
+        </motion.div>
       </motion.div>
     );
   }
@@ -70,7 +169,17 @@ export default function Dashboard() {
       >
         <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
         <h2 className="text-xl font-semibold">Analyzing Project</h2>
-        <p className="text-muted-foreground">Running security analysis on {selectedProject}...</p>
+        <p className="text-muted-foreground">
+          {selectedProject ? `Running security analysis on ${selectedProject}...` : "Cloning and analyzing repository..."}
+        </p>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="mt-4 text-sm text-muted-foreground max-w-md text-center"
+        >
+          This may take a few minutes depending on repository size
+        </motion.div>
       </motion.div>
     );
   }

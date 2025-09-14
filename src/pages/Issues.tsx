@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,24 +8,91 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AlertTriangle, Search, Filter, FileText, ExternalLink } from "lucide-react";
 import { useProjectStore } from "@/lib/store";
-import { Issue } from "@/lib/api";
+import { Issue, fetchProjects } from "@/lib/api";
 
 export default function Issues() {
-  const { selectedProject, issues } = useProjectStore();
+  const [projects, setProjects] = useState<string[]>([]);
+  const { selectedProject, setSelectedProject, issues } = useProjectStore();
   const [searchTerm, setSearchTerm] = useState("");
   const [severityFilter, setSeverityFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+
+  // Fetch projects on component mount
+  useEffect(() => {
+    fetchProjects().then(setProjects);
+  }, []);
 
   if (!selectedProject) {
     return (
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col items-center justify-center h-96 text-center"
+        className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6"
       >
-        <AlertTriangle className="w-16 h-16 text-muted-foreground mb-4" />
-        <h2 className="text-2xl font-bold text-foreground mb-2">Issues Management</h2>
-        <p className="text-muted-foreground">Select a project to view and manage security issues</p>
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.2, type: "spring", stiffness: 100 }}
+          className="mb-4"
+        >
+          <AlertTriangle className="w-20 h-20 text-primary mb-4 mx-auto" />
+        </motion.div>
+        
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
+            Issues Management
+          </h2>
+          <p className="text-muted-foreground text-lg mb-8">
+            Select a project from the dropdown below to view and manage security issues
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="w-full max-w-md"
+        >
+          <Select value={selectedProject || ''} onValueChange={setSelectedProject}>
+            <SelectTrigger className="w-full h-14 text-base bg-background border-2 border-border hover:border-primary transition-colors duration-200 shadow-lg">
+              <SelectValue placeholder="Choose a project to analyze issues" />
+            </SelectTrigger>
+            <SelectContent>
+              {projects.map((project) => (
+                <SelectItem key={project} value={project} className="text-base py-3">
+                  {project}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          
+          {projects.length === 0 && (
+            <motion.p 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.8 }}
+              className="text-sm text-muted-foreground mt-4"
+            >
+              Loading available projects...
+            </motion.p>
+          )}
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.0 }}
+          className="text-center text-sm text-muted-foreground max-w-md"
+        >
+          <p>
+            View detailed information about security issues, filter by severity and category, 
+            and get actionable suggestions to resolve vulnerabilities in your codebase.
+          </p>
+        </motion.div>
       </motion.div>
     );
   }
