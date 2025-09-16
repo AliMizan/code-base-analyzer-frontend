@@ -84,6 +84,11 @@ export default function Dashboard() {
           <p className="text-muted-foreground text-lg mb-8">
             Select a project from the dropdown below to begin security analysis
           </p>
+
+           <p className="text-muted-foreground text-lg mb-8">
+           Please Wait 15 sec , the servers are waking up...
+           then paste a github link or select a project.
+          </p>
         </motion.div>
 
         <motion.div

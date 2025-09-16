@@ -5,12 +5,13 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Bot, MessageSquare, Trash2, RotateCcw, Info } from "lucide-react";
+import { Bot, MessageSquare, Trash2, RotateCcw, Info, Github, Plus } from "lucide-react";
 import { useProjectStore } from "@/lib/store";
 import { fetchProjects, askQuestion } from "@/lib/api";
 import { ChatMessageComponent, TypingIndicator, ChatMessage } from "@/components/chat-message";
 import { ChatInput } from "@/components/chat-input";
 import { useToast } from "@/hooks/use-toast";
+import { GitHubAnalyzeDialog } from "@/components/github-analyze-dialog";
 
 const SAMPLE_QUESTIONS = [
   "What are the main security vulnerabilities in this project?",
@@ -171,6 +172,10 @@ export default function QA() {
           <p className="text-muted-foreground text-lg mb-8">
             Select a project to start asking questions about your code analysis
           </p>
+          <p className="text-muted-foreground text-lg mb-8">
+           Please Wait 15 sec , the servers are waking up...
+           then paste a github link or select a project.
+          </p>
         </motion.div>
 
         <motion.div
@@ -202,6 +207,34 @@ export default function QA() {
               Loading available projects...
             </motion.p>
           )}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.8 }}
+            className="relative"
+          >
+            <div className="flex items-center my-4">
+              <div className="flex-1 border-t border-muted-foreground/20"></div>
+              <span className="px-3 text-sm text-muted-foreground bg-background">or</span>
+              <div className="flex-1 border-t border-muted-foreground/20"></div>
+            </div>
+            
+            <GitHubAnalyzeDialog>
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="w-full h-14 text-base border-2 border-dashed border-primary/30 hover:border-primary hover:bg-primary/5 transition-all duration-200"
+              >
+                <Github className="w-5 h-5 mr-2" />
+                Paste GitHub Link
+                <Plus className="w-4 h-4 ml-2 opacity-60" />
+              </Button>
+            </GitHubAnalyzeDialog>
+            
+            <p className="text-sm text-muted-foreground text-center mt-3">
+              Enter a GitHub repository URL to clone and analyze
+            </p>
+          </motion.div>
         </motion.div>
 
         <motion.div

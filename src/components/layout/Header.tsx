@@ -2,10 +2,21 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import { useProjectStore } from "@/lib/store";
 import { useIsBigScreen } from "@/hooks/use-big-screen";
+import { Button } from "../ui/button";
+import { Navigate, NavLink, useNavigate } from "react-router-dom";
+
+
 
 export function Header() {
   const { selectedProject } = useProjectStore();
   const isBigScreen = useIsBigScreen();
+   const navigate = useNavigate();
+
+    const analyzeNewProject = () => {
+    navigate('/');
+    window.location.reload();
+  };
+ 
 
   return (
     <header className="border-b border-border bg-card/50 backdrop-blur-sm">
@@ -31,6 +42,7 @@ export function Header() {
               <span className="hidden md:inline">Analyzing: </span>{selectedProject}
             </Badge>
           )}
+           <Button onClick={analyzeNewProject}>Analyze New Project</Button>
         </div>
       </div>
     </header>
